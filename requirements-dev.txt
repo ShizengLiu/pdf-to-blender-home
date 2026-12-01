@@ -1,0 +1,3 @@
+-r assets/requirements.txt
+reportlab>=4.0,<5
+PyYAML>=6,<7

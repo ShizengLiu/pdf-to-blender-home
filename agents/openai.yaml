@@ -1,0 +1,6 @@
+interface:
+  display_name: "PDF to Blender Home"
+  short_description: "Turn floor-plan PDFs into reviewed Blender interiors"
+  default_prompt: "Use $pdf-to-blender-home to create an editable Blender interior and per-floor renders from my PDF."
+policy:
+  allow_implicit_invocation: true

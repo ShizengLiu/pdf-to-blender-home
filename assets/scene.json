@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Residential interior concept",
+  "units": "metres",
+  "source_sha256": "",
+  "review": {
+    "status": "pending",
+    "notes": [],
+    "unresolved": []
+  },
+  "assumptions": [
+    "Unspecified floor-to-floor height: 3.0 m; clear height: 2.8 m. Warm contemporary finishes are design assumptions."
+  ],
+  "floors": [],
+  "cameras": []
+}
