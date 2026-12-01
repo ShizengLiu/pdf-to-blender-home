@@ -6,7 +6,7 @@ Install `requirements-dev.txt`, then run:
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The suite covers source changes, dimension calibration, review gating, overlapping openings, floor elevations, unsupported items, shared-floor references, executable discovery, cross-process native file locking, Unicode/spaced paths, vector PDF extraction, scanned-PDF routing, overlays, skill metadata and local documentation links.
+The 18-test suite covers source changes, dimension calibration, review gating, overlapping openings, floor elevations, unsupported items, shared-floor references, executable discovery, cross-process native file locking, Unicode/spaced paths, legacy console encoding, vector PDF extraction, scanned-PDF routing, overlays, skill metadata and local documentation links.
 
 ## Blender integration
 
