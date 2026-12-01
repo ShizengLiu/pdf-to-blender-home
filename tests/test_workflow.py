@@ -2,12 +2,14 @@
 import argparse
 import copy
 import importlib.util
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 import subprocess
 import sys
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -125,6 +127,14 @@ class ValidationTests(unittest.TestCase):
 
 
 class IntakeTests(unittest.TestCase):
+    def test_status_preserves_json_paths_on_legacy_console(self):
+        buffer=io.BytesIO()
+        stream=io.TextIOWrapper(buffer,encoding='cp1252',errors='strict')
+        message={'project':'C:\\plans\\测试'}
+        with redirect_stdout(stream):
+            workflow.print_status(json.dumps(message,ensure_ascii=False),flush=True)
+        self.assertEqual(json.loads(buffer.getvalue().decode('cp1252')),message)
+
     def test_vector_intake_and_overlay_with_unicode_path(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)/'plan space 测试'
@@ -163,9 +173,9 @@ def prepare(folder):
         c.showPage()
     c.save()
     project=folder/'project';workflow.intake(path,project)
-    source=json.loads((project/'source.json').read_text());scene['source_sha256']=source['sha256']
+    source=json.loads((project/'source.json').read_text(encoding='utf-8'));scene['source_sha256']=source['sha256']
     workflow.write_json(project/'scene.json',scene);workflow.load_project(project);workflow.overlay(project)
-    print('Prepared integration scene:',project)
+    workflow.print_status('Prepared integration scene: '+str(project))
 
 
 if __name__=='__main__':

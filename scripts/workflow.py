@@ -24,6 +24,13 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def print_status(message, flush=False):
+    """Keep Unicode paths usable even when a redirected Windows console is ANSI."""
+    encoding = getattr(sys.stdout, 'encoding', None) or 'utf-8'
+    safe = message.encode(encoding, errors='backslashreplace').decode(encoding)
+    print(safe, flush=flush)
+
+
 def write_json(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -61,7 +68,7 @@ def intake(pdf, project):
     scene = json.loads((KIT / 'assets/scene.json').read_text(encoding='utf-8'))
     scene['source_sha256'] = manifest['sha256']
     write_json(project / 'scene.json', scene)
-    print(json.dumps({'project': str(project), 'pages': len(manifest['pages']),
+    print_status(json.dumps({'project': str(project), 'pages': len(manifest['pages']),
         'next': 'Inspect reference PNGs; calibrate and populate scene.json; create overlay'}, ensure_ascii=False))
 
 
@@ -203,7 +210,7 @@ def overlay(project):
             corners=[point([x+a*math.cos(r)-b*math.sin(r),y+a*math.sin(r)+b*math.cos(r)]) for a,b in [(-w/2,-d/2),(w/2,-d/2),(w/2,d/2),(-w/2,d/2)]]
             draw.line(corners+[corners[0]],fill=(85,60,190,220),width=2)
         Image.alpha_composite(im,layer).convert('RGB').save(out/(floor['id']+'.png'))
-    print('Overlays written: '+str(out))
+    print_status('Overlays written: '+str(out))
 
 
 @contextmanager
@@ -255,7 +262,7 @@ def doctor(blender=None):
     try: report['blender'] = find_blender(blender)
     except ValueError: report['blender'] = None
     report['ready'] = bool(report['blender']) and 'missing' not in report['dependencies'].values()
-    print(json.dumps(report, indent=2))
+    print_status(json.dumps(report, indent=2))
     return report['ready']
 
 
@@ -272,7 +279,7 @@ def build(project, blender, quality, device='auto'):
         shutil.copytree(KIT/'scripts',out/'reproduce',ignore=shutil.ignore_patterns('__pycache__'))
         command = [executable,'-b','--python-exit-code','1','--python',str(out/'reproduce/build_scene.py'),
                    '--','--scene',str(out/'scene.json'),'--out',str(out),'--quality',quality,'--device',device]
-        print('Starting Blender; log: '+str(out/'build.log'),flush=True)
+        print_status('Starting Blender; log: '+str(out/'build.log'),flush=True)
         with (out/'build.log').open('w', encoding='utf-8') as log:
             result=subprocess.run(command,stdout=log,stderr=subprocess.STDOUT)
         if result.returncode:
@@ -304,7 +311,7 @@ def build(project, blender, quality, device='auto'):
             for row in entries:
                 if hashlib.sha256(z.read(row['path'])).hexdigest()!=row['sha256']:raise RuntimeError('ZIP content validation failed')
         write_json(project/'latest.json',{'delivery':str(out.relative_to(project)),'quality':quality,'passed':True})
-        print('Delivery completed: '+str(out),flush=True)
+        print_status('Delivery completed: '+str(out),flush=True)
 
 
 def main():
